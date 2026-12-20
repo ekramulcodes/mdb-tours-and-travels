@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default;
+}
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  :root {
+    --brand-navy: #0D2C6C;
+    --brand-navy-dark: #091F4E;
+    --brand-orange: #F47721;
+    --brand-orange-hover: #DC6515;
+    --surface-white: #FFFFFF;
+    --surface-slate: #F5F7FA;
+    --border-slate: #E2E8F0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #0F172A;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Crisp Bengali typography rules:
+   - Noto Sans Bengali prevents broken glyphs on Bengali digits (especially ১) and conjuncts (যুক্তবর্ণ).
+   - Zero letter-spacing and normal numeric variant prevent HarfBuzz shaping breakage in browsers.
+   - Comfortable line-height prevents vertical clipping/collision of top and bottom matras (ি, ী, ু, ূ, ৃ). */
+html[lang="bn"],
+html[lang="bn"] body {
+  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="bn"] *,
+.font-bn {
+  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0 !important;
+  font-variant-numeric: normal !important;
+  font-feature-settings: "kern" 1, "liga" 1, "clig" 1;
+}
+
+html[lang="bn"] h1 {
+  line-height: 1.32 !important;
+}
+
+html[lang="bn"] h2,
+html[lang="bn"] h3 {
+  line-height: 1.38 !important;
+}
+
+html[lang="bn"] p,
+html[lang="bn"] li {
+  line-height: 1.75;
+}
+
+.font-en {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
