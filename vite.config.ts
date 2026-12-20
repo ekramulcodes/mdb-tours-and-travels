@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: process.env.GITHUB_ACTIONS === 'true' ? '/mdb-tours-and-travels/' : '/',
     plugins: [react(), tailwindcss()],
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
