@@ -1,26 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FiBriefcase,
   FiGlobe,
-  FiFileText,
-  FiMessageSquare,
+  FiShield,
   FiArrowRight,
   FiPhone,
   FiClock,
   FiMapPin,
 } from 'react-icons/fi';
 import { BUSINESS_INFO, formatDigits } from '../data/business';
+import { REGION_LABELS, WORK_COUNTRIES } from '../data/workCountries';
 import { useLanguage } from '../context/LanguageContext';
 import { SafeImage } from '../components/SafeImage';
 import { InquiryForm } from '../components/InquiryForm';
-
-const SERVICE_ICONS = {
-  work: FiBriefcase,
-  tourist: FiGlobe,
-  documentation: FiFileText,
-  consultation: FiMessageSquare,
-} as const;
 
 export function HomePage() {
   const { language, t } = useLanguage();
@@ -111,10 +103,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. Core Services Grid */}
+      {/* 3. Overseas Work Permit Countries Grid (15 Countries) */}
       <section className="bg-white py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div className="max-w-2xl">
               <p className="text-sm font-semibold text-[#F47721] mb-2">
                 {t.homeServices.kicker}
@@ -135,48 +127,61 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {t.servicesPage.tabs.map((service) => {
-              const Icon = SERVICE_ICONS[service.id];
-              return (
-                <article
-                  key={service.id}
-                  className="flex flex-col justify-between bg-white border border-[#E2E8F0] hover:border-[#0D2C6C]/40 rounded-lg p-6 transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <span className="text-sm font-semibold text-slate-400 tabular-nums">
-                        {service.number}
-                      </span>
-                      <span className="w-9 h-9 rounded-md bg-[#F5F7FA] border border-[#E2E8F0] flex items-center justify-center text-[#0D2C6C]">
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                    </div>
+          {/* Partner Coordination Credit (RL-1127, Swajan Overseas) */}
+          <div className="mb-8 bg-[#F5F7FA] border border-[#E2E8F0] border-l-4 border-l-[#F47721] rounded-md px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-[#0D2C6C]">
+              <FiShield className="w-4 h-4 text-[#F47721] shrink-0" aria-hidden="true" />
+              <span>
+                {language === 'en' ? BUSINESS_INFO.partnerCreditEn : BUSINESS_INFO.partnerCreditBn}
+              </span>
+            </div>
+            <span className="text-xs font-semibold text-slate-600 tabular-nums">
+              {language === 'en'
+                ? `${BUSINESS_INFO.partnerLicenseEn} · ${BUSINESS_INFO.partnerNameEn}`
+                : `${BUSINESS_INFO.partnerLicenseBn} · ${BUSINESS_INFO.partnerNameBn}`}
+            </span>
+          </div>
 
-                    <h3 className="text-lg font-bold text-[#0D2C6C] leading-snug">
-                      {service.title}
-                    </h3>
-
-                    <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                      {service.summary}
-                    </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {WORK_COUNTRIES.map((country) => (
+              <article
+                key={country.id}
+                className="flex flex-col justify-between bg-white border border-[#E2E8F0] hover:border-[#0D2C6C]/40 rounded-lg p-6 transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                      {formatDigits(country.number, language)} ·{' '}
+                      {REGION_LABELS[country.region][language]}
+                    </span>
+                    <span className="w-8 h-8 rounded-md bg-[#F5F7FA] border border-[#E2E8F0] flex items-center justify-center text-[#0D2C6C] shrink-0">
+                      <FiGlobe className="w-4 h-4" aria-hidden="true" />
+                    </span>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#E2E8F0]">
-                    <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                      {service.scopeNote}
-                    </p>
-                    <Link
-                      to={`/services?tab=${service.id}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D2C6C] hover:text-[#F47721] transition-colors whitespace-nowrap"
-                    >
-                      <span>{t.homeServices.checkRequirements}</span>
-                      <FiArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
+                  <h3 className="text-lg font-bold text-[#0D2C6C] leading-snug">
+                    {language === 'en' ? country.nameEn : country.nameBn}
+                  </h3>
+
+                  <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                    {language === 'en' ? country.descriptionEn : country.descriptionBn}
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#E2E8F0]">
+                  <p className="text-xs text-slate-500 mb-3 leading-relaxed">
+                    {language === 'en' ? country.sectorsEn : country.sectorsBn}
+                  </p>
+                  <Link
+                    to={`/services?country=${country.id}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0D2C6C] hover:text-[#F47721] transition-colors whitespace-nowrap"
+                  >
+                    <span>{t.homeServices.checkRequirements}</span>
+                    <FiArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

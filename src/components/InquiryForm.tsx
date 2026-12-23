@@ -1,31 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaWhatsapp } from 'react-icons/fa';
-import { FiCheckCircle, FiCopy, FiCheck, FiEdit2 } from 'react-icons/fi';
-import { BUSINESS_INFO, buildWhatsAppUrl, normalizeDigitsToAscii } from '../data/business';
+import { FiCheckCircle, FiCopy, FiCheck, FiEdit2, FiMail, FiSend, FiLoader } from 'react-icons/fi';
+import { normalizeDigitsToAscii } from '../data/business';
 import { useLanguage } from '../context/LanguageContext';
+import { BD_MOBILE_REGEX, type FormSource } from '../lib/emailFormatter';
+import { submitInquiryToEmail, type SubmitInquiryResult } from '../lib/sendInquiry';
 
 interface InquiryFormProps {
+  defaultCountry?: string;
   defaultVisaType?: string;
   showNotesField?: boolean;
+  formSource?: FormSource;
+  checklistReady?: string[];
+  checklistMissing?: string[];
 }
 
-const BD_MOBILE_REGEX = /^01[3-9][0-9]{8}$/;
-
-export function InquiryForm({ defaultVisaType = '', showNotesField = true }: InquiryFormProps) {
+export function InquiryForm({
+  defaultCountry = '',
+  defaultVisaType = '',
+  showNotesField = true,
+  formSource = 'Visa Inquiry Form',
+  checklistReady,
+  checklistMissing,
+}: InquiryFormProps) {
   const { language, t } = useLanguage();
   const f = t.inquiry.form;
 
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState(defaultCountry);
   const [visaType, setVisaType] = useState(defaultVisaType);
   const [notes, setNotes] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [submittedPayload, setSubmittedPayload] = useState<{
-    message: string;
-    whatsappUrl: string;
-  } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedPayload, setSubmittedPayload] = useState<SubmitInquiryResult | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (defaultCountry) {
+      setCountry(defaultCountry);
+    }
+  }, [defaultCountry]);
+
+  useEffect(() => {
+    if (defaultVisaType) {
+      setVisaType(defaultVisaType);
+    }
+  }, [defaultVisaType]);
 
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const normalized = normalizeDigitsToAscii(e.target.value);
@@ -36,13 +58,17 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const trimmedName = fullName.trim();
     const trimmedMobile = mobile.trim();
 
     if (!trimmedName) {
-      setErrorMsg(language === 'en' ? 'Please enter your full name.' : 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।');
+      setErrorMsg(
+        language === 'en' ? 'Please enter your full name.' : 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।'
+      );
       return;
     }
 
@@ -53,58 +79,61 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
 
     if (!country) {
       setErrorMsg(
-        language === 'en' ? 'Please select your target country.' : 'অনুগ্রহ করে গন্তব্য দেশ নির্বাচন করুন।'
+        language === 'en'
+          ? 'Please select your target country.'
+          : 'অনুগ্রহ করে গন্তব্য দেশ নির্বাচন করুন।'
       );
       return;
     }
 
     if (!visaType) {
       setErrorMsg(
-        language === 'en' ? 'Please select your visa type.' : 'অনুগ্রহ করে ভিসার ধরন নির্বাচন করুন।'
+        language === 'en'
+          ? 'Please select your visa type.'
+          : 'অনুগ্রহ করে ভিসার ধরন নির্বাচন করুন।'
       );
       return;
     }
 
     setErrorMsg('');
+    setIsSubmitting(true);
 
-    const lines = [
-      'Assalamu Alaikum MDB Tours and Travels,',
-      'I would like to request visa processing information:',
-      '',
-      `Name: ${trimmedName}`,
-      `Mobile: ${trimmedMobile}`,
-      `Target Country: ${country}`,
-      `Visa Type: ${visaType}`,
-    ];
+    try {
+      const result = await submitInquiryToEmail(
+        {
+          fullName: trimmedName,
+          mobile: trimmedMobile,
+          country,
+          visaType,
+          notes: notes.trim(),
+          formSource,
+          language,
+          checklistReady,
+          checklistMissing,
+        },
+        honeypot
+      );
 
-    if (notes.trim()) {
-      lines.push(`Additional Details: ${notes.trim()}`);
+      setSubmittedPayload(result);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : language === 'en'
+          ? 'Could not send your inquiry right now. Please try again.'
+          : 'এই মুহূর্তে আপনার আবেদন পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    lines.push('', 'Sent via MDB Tours and Travels website');
-
-    const formattedMessage = lines.join('\n');
-    const whatsappUrl = buildWhatsAppUrl(formattedMessage, BUSINESS_INFO.primaryWhatsappNumber);
-
-    setSubmittedPayload({
-      message: formattedMessage,
-      whatsappUrl,
-    });
-
-    // Open WhatsApp link in a new tab via synthetic anchor (avoids window.open popup blocks)
-    const link = document.createElement('a');
-    link.href = whatsappUrl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   };
 
   const handleCopy = async () => {
     if (!submittedPayload) return;
     try {
-      await navigator.clipboard.writeText(submittedPayload.message);
+      await navigator.clipboard.writeText(
+        `Subject: ${submittedPayload.subject}\n\n${submittedPayload.plainText}`
+      );
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -113,18 +142,53 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
   };
 
   if (submittedPayload) {
+    const isSent = submittedPayload.status === 'sent';
+    const needsActivation = submittedPayload.status === 'needs_activation';
+
+    const title = isSent
+      ? f.readyTitle
+      : needsActivation
+      ? f.emailActivationTitle
+      : f.emailFallbackTitle;
+
+    const description = isSent
+      ? f.readyDesc
+      : needsActivation
+      ? f.emailActivationDesc
+      : f.emailFallbackDesc;
+
     return (
       <div className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 space-y-5">
         <div className="flex items-start gap-3">
-          <FiCheckCircle className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+          <FiCheckCircle
+            className={`w-6 h-6 shrink-0 mt-0.5 ${
+              isSent ? 'text-emerald-700' : 'text-[#F47721]'
+            }`}
+            aria-hidden="true"
+          />
           <div>
-            <h3 className="text-lg font-bold text-[#0D2C6C]">{f.readyTitle}</h3>
-            <p className="text-sm text-slate-600 mt-1 leading-relaxed">{f.readyDesc}</p>
+            <h3 className="text-lg font-bold text-[#0D2C6C]">{title}</h3>
+            <p className="text-sm text-slate-600 mt-1 leading-relaxed">{description}</p>
           </div>
         </div>
 
-        <div className="bg-[#F5F7FA] border border-[#E2E8F0] rounded-md p-4 text-sm text-slate-700 whitespace-pre-line font-mono leading-relaxed">
-          {submittedPayload.message}
+        <div className="bg-[#F5F7FA] border border-[#E2E8F0] rounded-md p-4 space-y-3">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              {f.subjectLabel}
+            </div>
+            <div className="text-sm font-semibold text-[#0D2C6C] mt-0.5 break-words">
+              {submittedPayload.subject}
+            </div>
+          </div>
+          <div className="border-t border-[#E2E8F0] pt-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+              {f.descriptionLabel}
+            </div>
+            <div className="text-sm text-slate-700 whitespace-pre-line font-mono leading-relaxed break-words">
+              {submittedPayload.plainText}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -136,6 +200,14 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
           >
             <FaWhatsapp className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{f.openWhatsappBtn}</span>
+          </a>
+
+          <a
+            href={submittedPayload.mailtoUrl}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#0D2C6C] hover:bg-[#091F4E] rounded-md transition-colors whitespace-nowrap"
+          >
+            <FiMail className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{f.openEmailBtn}</span>
           </a>
 
           <button
@@ -170,17 +242,30 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
       className="bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 space-y-5"
       noValidate={false}
     >
+      {/* Hidden honeypot field to deter automated spam bots */}
+      <input
+        type="text"
+        name="companyWebsite"
+        tabIndex={-1}
+        autoComplete="off"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        aria-hidden="true"
+        className="hidden"
+      />
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         {/* Full Name */}
         <div className="sm:col-span-2">
-          <label htmlFor="inquiry-name" className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
+          <label htmlFor={`inquiry-name-${formSource}`} className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
             {f.nameLabel} <span className="text-[#F47721]">*</span>
           </label>
           <input
-            id="inquiry-name"
+            id={`inquiry-name-${formSource}`}
             name="fullName"
             type="text"
             required
+            maxLength={120}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder={f.namePlaceholder}
@@ -190,11 +275,11 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
 
         {/* Bangladeshi Mobile Number with HTML5 validation */}
         <div className="sm:col-span-2">
-          <label htmlFor="inquiry-mobile" className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
+          <label htmlFor={`inquiry-mobile-${formSource}`} className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
             {f.phoneLabel} <span className="text-[#F47721]">*</span>
           </label>
           <input
-            id="inquiry-mobile"
+            id={`inquiry-mobile-${formSource}`}
             name="mobile"
             type="tel"
             inputMode="numeric"
@@ -212,11 +297,11 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
 
         {/* Target Country */}
         <div>
-          <label htmlFor="inquiry-country" className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
+          <label htmlFor={`inquiry-country-${formSource}`} className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
             {f.countryLabel} <span className="text-[#F47721]">*</span>
           </label>
           <select
-            id="inquiry-country"
+            id={`inquiry-country-${formSource}`}
             name="country"
             required
             value={country}
@@ -234,11 +319,11 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
 
         {/* Visa Type */}
         <div>
-          <label htmlFor="inquiry-visa-type" className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
+          <label htmlFor={`inquiry-visa-type-${formSource}`} className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
             {f.visaTypeLabel} <span className="text-[#F47721]">*</span>
           </label>
           <select
-            id="inquiry-visa-type"
+            id={`inquiry-visa-type-${formSource}`}
             name="visaType"
             required
             value={visaType}
@@ -257,13 +342,14 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
         {/* Optional Notes */}
         {showNotesField && (
           <div className="sm:col-span-2">
-            <label htmlFor="inquiry-notes" className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
+            <label htmlFor={`inquiry-notes-${formSource}`} className="block text-sm font-semibold text-[#0D2C6C] mb-1.5">
               {f.notesLabel}
             </label>
             <textarea
-              id="inquiry-notes"
+              id={`inquiry-notes-${formSource}`}
               name="notes"
               rows={3}
+              maxLength={1500}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={f.notesPlaceholder}
@@ -285,10 +371,15 @@ export function InquiryForm({ defaultVisaType = '', showNotesField = true }: Inq
       <div className="pt-1">
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#F47721] hover:bg-[#DC6515] rounded-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D2C6C]"
+          disabled={isSubmitting}
+          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#F47721] hover:bg-[#DC6515] disabled:opacity-70 disabled:cursor-not-allowed rounded-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D2C6C]"
         >
-          <FaWhatsapp className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{f.submitBtn}</span>
+          {isSubmitting ? (
+            <FiLoader className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+          ) : (
+            <FiSend className="w-4 h-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>{isSubmitting ? f.sendingBtn : f.submitBtn}</span>
         </button>
       </div>
     </form>

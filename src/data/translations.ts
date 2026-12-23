@@ -92,8 +92,16 @@ export interface TranslationContent {
       notesLabel: string;
       notesPlaceholder: string;
       submitBtn: string;
+      sendingBtn: string;
       readyTitle: string;
       readyDesc: string;
+      emailActivationTitle: string;
+      emailActivationDesc: string;
+      emailFallbackTitle: string;
+      emailFallbackDesc: string;
+      subjectLabel: string;
+      descriptionLabel: string;
+      openEmailBtn: string;
       openWhatsappBtn: string;
       copyMsgBtn: string;
       copiedMsgBtn: string;
@@ -112,6 +120,9 @@ export interface TranslationContent {
     stepsHeading: string;
     timelineLabel: string;
     sendChecklistBtn: string;
+    sendChecklistEmailBtn: string;
+    emailChecklistHeading: string;
+    emailChecklistSubheading: string;
     tabs: ServiceTabItem[];
   };
   processPage: {
@@ -223,12 +234,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       },
     ],
     homeServices: {
-      kicker: 'Core Visa & Travel Services',
-      heading: 'Practical Support for Employment, Tourism & Documentation',
+      kicker: 'Overseas Work Permit Destinations',
+      heading: 'Legal Work Permit Opportunities Across 15 Countries',
       subheading:
-        'Each application is reviewed line by line against current embassy checklists before any form or fee is submitted.',
-      checkRequirements: 'Check Requirements',
-      viewAllServices: 'View All Document Checklists',
+        'Explore verified employment sectors across the Middle East, Asia, and Africa — processed in coordination with Swajan Overseas (RL-1127).',
+      checkRequirements: 'Apply / Details',
+      viewAllServices: 'Explore All 15 Countries',
     },
     proprietorNote: {
       kicker: 'Message from the Proprietor',
@@ -247,14 +258,14 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       kicker: 'Direct Office Callback',
       heading: 'Start Your Visa Inquiry',
       subheading:
-        'Share your mobile number, destination country, and visa category. Your details format directly into a WhatsApp message to our Khilkhet desk (01300861791) for a clear checklist and timeline reply.',
+        'Share your mobile number, destination country, and visa category. Your inquiry is emailed directly to our office desk and formatted for WhatsApp (01300861791) for a clear checklist and timeline reply.',
       officeHoursLabel: 'Office Hours',
       directPhonesLabel: 'Direct Dhaka Office Numbers',
       whatHappensTitle: 'What happens after you submit',
       whatHappensSteps: [
-        'Your inquiry opens pre-filled to our primary WhatsApp desk (01300861791).',
+        'Your inquiry is sent directly to our office email with a formatted title and description.',
         'Our advisor reviews your target country and confirms required original documents.',
-        'You receive a clear checklist and can visit our Baparipara, Khilkhet desk for file verification.',
+        'You receive a clear checklist and can also continue instantly on WhatsApp (01300861791).',
       ],
       form: {
         nameLabel: 'Full Name',
@@ -267,30 +278,43 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         countryPlaceholder: 'Select destination country',
         visaTypeLabel: 'Visa Type',
         visaTypePlaceholder: 'Select visa category',
-        notesLabel: 'Brief Note (Optional)',
+        notesLabel: 'Brief Note / Description (Optional)',
         notesPlaceholder: 'Passport status, travel month, or current profession',
-        submitBtn: 'Send Inquiry via WhatsApp',
-        readyTitle: 'Inquiry Ready for WhatsApp',
+        submitBtn: 'Submit Inquiry',
+        sendingBtn: 'Sending Inquiry...',
+        readyTitle: 'Inquiry Sent to Our Office',
         readyDesc:
-          'Your formatted inquiry for our Khilkhet office (01300861791) is ready below. If WhatsApp did not open automatically, click the button below or copy the message.',
+          'Your formatted inquiry has been sent to our office email desk. You can also message us on WhatsApp or copy the summary below.',
+        emailActivationTitle: 'Confirmation Email Sent',
+        emailActivationDesc:
+          'Our office inbox has received a one-time confirmation link to activate automatic email delivery. You can also send this inquiry via your email app or WhatsApp below.',
+        emailFallbackTitle: 'Inquiry Formatted & Ready',
+        emailFallbackDesc:
+          'Automatic email delivery could not be completed right now. Please click "Open in Email App" or "Open WhatsApp" below to send your formatted inquiry immediately.',
+        subjectLabel: 'Email Title (Subject)',
+        descriptionLabel: 'Email Description & Details',
+        openEmailBtn: 'Open in Email App',
         openWhatsappBtn: 'Open WhatsApp (01300861791)',
-        copyMsgBtn: 'Copy Message',
+        copyMsgBtn: 'Copy Summary',
         copiedMsgBtn: 'Copied',
-        resetBtn: 'Edit Details',
+        resetBtn: 'Submit Another Inquiry',
       },
       countries: [
         'Saudi Arabia',
+        'Brunei',
+        'Maldives',
+        'Mongolia',
+        'Algeria',
+        'Vietnam',
         'United Arab Emirates (UAE)',
         'Qatar',
+        'Kuwait',
         'Oman',
+        'Jordan',
         'Malaysia',
         'Singapore',
-        'Romania',
-        'Croatia',
-        'Schengen / Europe',
-        'United Kingdom (UK)',
         'Thailand',
-        'India',
+        'Cambodia',
         'Other Country',
       ],
       visaTypes: [
@@ -302,16 +326,20 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       ],
     },
     servicesPage: {
-      kicker: 'Services & Document Checklists',
-      heading: 'Structured Visa Filing & Requirement Checklists',
+      kicker: 'Overseas Employment Services · RL-1127',
+      heading: 'Work Permit Opportunities in 15 Destination Countries',
       subheading:
-        'Select a service category below to inspect standard documents and processing stages. Tick the items you already have ready to send an accurate summary to our Khilkhet desk.',
+        'Select your preferred country to inquire directly with our Dhaka desk or review the standard work permit document checklist. All overseas work permit processing is coordinated with Swajan Overseas (RL-1127).',
       checklistHeading: 'Required Documents Checklist',
       checklistHint: 'Tick items you already have ready',
       readyCountSuffix: 'documents ready',
       stepsHeading: 'Standard Processing Stages',
       timelineLabel: 'Typical File Preparation & Processing',
       sendChecklistBtn: 'Send My Checklist Status on WhatsApp',
+      sendChecklistEmailBtn: 'Send Checklist via Email',
+      emailChecklistHeading: 'Email Your Document Checklist to Our Desk',
+      emailChecklistSubheading:
+        'Enter your contact details and your ticked/remaining documents will be sent together in a formatted email.',
       tabs: [
         {
           id: 'work',
@@ -702,12 +730,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       },
     ],
     homeServices: {
-      kicker: 'মূল ভিসা ও ট্রাভেল সেবাসমূহ',
-      heading: 'ওয়ার্ক পারমিট, ভ্রমণ ও ডকুমেন্টেশনে বাস্তবসম্মত সহায়তা',
+      kicker: 'বিদেশি কর্মসংস্থান ও ওয়ার্ক পারমিট সেবা',
+      heading: '১৫টি দেশে বৈধ ওয়ার্ক পারমিট ভিসায় কাজের সুযোগ',
       subheading:
-        'কোনো ফর্ম বা ফি জমা দেওয়ার আগে বর্তমান দূতাবাসের তালিকা অনুযায়ী প্রতিটি কাগজপত্র লাইন বাই লাইন যাচাই করা হয়।',
-      checkRequirements: 'প্রয়োজনীয় কাগজপত্র দেখুন',
-      viewAllServices: 'সকল ডকুমেন্ট চেকলিস্ট দেখুন',
+        'মধ্যপ্রাচ্য, এশিয়া ও আফ্রিকার ১৫টি দেশে বিভিন্ন সেক্টরে কর্মসংস্থান ও বৈধ ওয়ার্ক পারমিট প্রসেসিং — আর এল - ১১২৭, স্বজন ওভারসিজ-এর সমন্বয়ে।',
+      checkRequirements: 'আবেদন ও বিস্তারিত',
+      viewAllServices: 'সকল ১৫টি দেশ দেখুন',
     },
     proprietorNote: {
       kicker: 'প্রোপাইটরের বার্তা',
@@ -726,14 +754,14 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       kicker: 'সরাসরি অফিস কলব্যাক',
       heading: 'আপনার ভিসা তথ্য জানুন',
       subheading:
-        'আপনার মোবাইল নম্বর, গন্তব্য দেশ এবং ভিসার ধরন লিখুন। আপনার তথ্য সরাসরি আমাদের খিলক্ষেত অফিসের হোয়াটসঅ্যাপে (০১৩০০৮৬১৭৯১) প্রস্তুত হয়ে যাবে।',
+        'আপনার মোবাইল নম্বর, গন্তব্য দেশ এবং ভিসার ধরন লিখুন। আপনার তথ্য সরাসরি আমাদের অফিসের ইমেইলে পাঠানো হবে এবং হোয়াটসঅ্যাপের (০১৩০০৮৬১৭৯১) জন্য প্রস্তুত থাকবে।',
       officeHoursLabel: 'অফিস সময়',
       directPhonesLabel: 'সরাসরি ঢাকা অফিসের নম্বর',
       whatHappensTitle: 'ফর্ম পাঠানোর পর যা হবে',
       whatHappensSteps: [
-        'আপনার তথ্য আমাদের প্রধান হোয়াটসঅ্যাপ নম্বরে (০১৩০০৮৬১৭৯১) সাজানো বার্তা হিসেবে তৈরি হবে।',
+        'আপনার তথ্য একটি সুন্দর শিরোনাম ও বিবরণসহ সরাসরি আমাদের অফিসের ইমেইলে পৌঁছে যাবে।',
         'আমাদের উপদেষ্টা আপনার গন্তব্য দেশ দেখে প্রয়োজনীয় মূল কাগজপত্র নিশ্চিত করবেন।',
-        'আপনি একটি স্পষ্ট চেকলিস্ট পাবেন এবং ফাইল যাচাইয়ের জন্য বেপারীপাড়া, খিলক্ষেত অফিসে আসতে পারবেন।',
+        'চাইলে আপনি তাৎক্ষণিকভাবে আমাদের হোয়াটসঅ্যাপেও (০১৩০০৮৬১৭৯১) বার্তা পাঠাতে পারবেন।',
       ],
       form: {
         nameLabel: 'পূর্ণ নাম',
@@ -746,30 +774,43 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         countryPlaceholder: 'গন্তব্য দেশ নির্বাচন করুন',
         visaTypeLabel: 'ভিসার ধরন',
         visaTypePlaceholder: 'ভিসার ধরন নির্বাচন করুন',
-        notesLabel: 'সংক্ষিপ্ত তথ্য (ঐচ্ছিক)',
+        notesLabel: 'সংক্ষিপ্ত তথ্য / বিবরণ (ঐচ্ছিক)',
         notesPlaceholder: 'পাসপোর্টের অবস্থা, সম্ভাব্য ভ্রমণের মাস বা বর্তমান পেশা',
-        submitBtn: 'হোয়াটসঅ্যাপে তথ্য পাঠান',
-        readyTitle: 'হোয়াটসঅ্যাপ বার্তা প্রস্তুত',
+        submitBtn: 'তথ্য পাঠান',
+        sendingBtn: 'পাঠানো হচ্ছে...',
+        readyTitle: 'আপনার আবেদন অফিসে পাঠানো হয়েছে',
         readyDesc:
-          'আমাদের খিলক্ষেত অফিসের (০১৩০০৮৬১৭৯১) জন্য আপনার বার্তা প্রস্তুত হয়েছে। হোয়াটসঅ্যাপ স্বয়ংক্রিয়ভাবে না খুললে নিচের বাটনে ক্লিক করুন বা বার্তাটি কপি করুন।',
+          'আপনার সাজানো আবেদনটি সরাসরি আমাদের অফিসের ইমেইলে পাঠানো হয়েছে। চাইলে নিচে হোয়াটসঅ্যাপেও যোগাযোগ করতে পারেন বা সারাংশ কপি করতে পারেন।',
+        emailActivationTitle: 'ইমেইল নিশ্চিতকরণ বার্তা পাঠানো হয়েছে',
+        emailActivationDesc:
+          'স্বয়ংক্রিয় ইমেইল চালু করতে আমাদের অফিসের ইনবক্সে একটি একবারের নিশ্চিতকরণ লিঙ্ক পাঠানো হয়েছে। নিচে আপনার ইমেইল অ্যাপ বা হোয়াটসঅ্যাপের মাধ্যমেও পাঠাতে পারেন।',
+        emailFallbackTitle: 'আবেদনটি প্রস্তুত হয়েছে',
+        emailFallbackDesc:
+          'এই মুহূর্তে স্বয়ংক্রিয় ইমেইল পাঠানো যায়নি। অনুগ্রহ করে নিচের "ইমেইল অ্যাপে পাঠান" বা "হোয়াটসঅ্যাপ খুলুন" বাটনে ক্লিক করে আপনার আবেদনটি পাঠিয়ে দিন।',
+        subjectLabel: 'ইমেইল শিরোনাম (Subject)',
+        descriptionLabel: 'ইমেইল বিবরণ ও তথ্য',
+        openEmailBtn: 'ইমেইল অ্যাপে পাঠান',
         openWhatsappBtn: 'হোয়াটসঅ্যাপ খুলুন (০১৩০০৮৬১৭৯১)',
-        copyMsgBtn: 'বার্তা কপি করুন',
+        copyMsgBtn: 'সারাংশ কপি করুন',
         copiedMsgBtn: 'কপি হয়েছে',
-        resetBtn: 'তথ্য পরিবর্তন করুন',
+        resetBtn: 'নতুন আবেদন পাঠান',
       },
       countries: [
         'সৌদি আরব (Saudi Arabia)',
+        'ব্রুনাই (Brunei)',
+        'মালদ্বীপ (Maldives)',
+        'মঙ্গোলিয়া (Mongolia)',
+        'আলজেরিয়া (Algeria)',
+        'ভিয়েতনাম (Vietnam)',
         'সংযুক্ত আরব আমিরাত (UAE)',
         'কাতার (Qatar)',
+        'কুয়েত (Kuwait)',
         'ওমান (Oman)',
+        'জর্ডান (Jordan)',
         'মালয়েশিয়া (Malaysia)',
         'সিঙ্গাপুর (Singapore)',
-        'রোমানিয়া (Romania)',
-        'ক্রোয়েশিয়া (Croatia)',
-        'শেনজেন / ইউরোপ (Europe)',
-        'যুক্তরাজ্য (UK)',
         'থাইল্যান্ড (Thailand)',
-        'ভারত (India)',
+        'কম্বোডিয়া (Cambodia)',
         'অন্যান্য দেশ',
       ],
       visaTypes: [
@@ -781,16 +822,20 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       ],
     },
     servicesPage: {
-      kicker: 'সেবাসমূহ ও ডকুমেন্ট চেকলিস্ট',
-      heading: 'ভিসা ফাইলিং ও প্রয়োজনীয় কাগজপত্রের তালিকা',
+      kicker: 'বৈদেশিক কর্মসংস্থান সেবাসমূহ · আর এল - ১১২৭',
+      heading: '১৫টি দেশে বৈধ ওয়ার্ক পারমিট ভিসার সুযোগ',
       subheading:
-        'নিচ থেকে আপনার পছন্দের সেবা নির্বাচন করুন। আপনার কাছে যে কাগজগুলো প্রস্তুত আছে সেগুলোতে টিক দিন এবং সরাসরি আমাদের খিলক্ষেত ডেস্কে পাঠান।',
+        'আপনার পছন্দের দেশ নির্বাচন করে সরাসরি আমাদের অফিসে আবেদন বা তথ্য জানুন এবং প্রয়োজনীয় কাগজপত্রের চেকলিস্ট দেখুন। সকল ওয়ার্ক পারমিট প্রসেসিং আর এল - ১১২৭, স্বজন ওভারসিজ-এর সমন্বয়ে পরিচালিত হয়।',
       checklistHeading: 'প্রয়োজনীয় কাগজপত্রের চেকলিস্ট',
       checklistHint: 'যে কাগজগুলো আপনার কাছে প্রস্তুত আছে টিক দিন',
       readyCountSuffix: 'টি কাগজ প্রস্তুত',
       stepsHeading: 'প্রসেসিংয়ের ধাপসমূহ',
       timelineLabel: 'সাধারণ ফাইল প্রস্তুতি ও সময়কাল',
       sendChecklistBtn: 'আমার চেকলিস্ট হোয়াটসঅ্যাপে পাঠান',
+      sendChecklistEmailBtn: 'ইমেইলে চেকলিস্ট পাঠান',
+      emailChecklistHeading: 'আপনার ডকুমেন্ট চেকলিস্ট আমাদের অফিসে ইমেইল করুন',
+      emailChecklistSubheading:
+        'আপনার নাম, মোবাইল ও দেশ লিখুন—আপনার টিক দেওয়া ও বাকি কাগজগুলোর তালিকা সাজানো ইমেইল আকারে পাঠানো হবে।',
       tabs: [
         {
           id: 'work',

@@ -37,6 +37,8 @@ Built with React, TypeScript, Vite, and Tailwind CSS, this multi-page web applic
 
 ```text
 ├── index.html                  # HTML entry point, SEO metadata, Google Fonts
+├── server.ts                   # Express server with /api/inquiry email handler & Vite middleware
+├── .env.example                # Configurable email & optional SMTP/Resend environment variables
 ├── vercel.json                 # SPA route rewrite rules for Vercel deployment
 ├── vite.config.ts              # Vite configuration
 ├── public/                     # Static public image assets
@@ -47,12 +49,15 @@ Built with React, TypeScript, Vite, and Tailwind CSS, this multi-page web applic
     ├── context/
     │   └── LanguageContext.tsx # Persistent English / Bangla language state
     ├── data/
-    │   ├── business.ts         # Business contact details, asset paths, digit helpers
+    │   ├── business.ts         # Business contact details, formRecipientEmail, asset paths, digit helpers
     │   └── translations.ts     # Complete English and Bangla copy
+    ├── lib/
+    │   ├── emailFormatter.ts   # Shared email title, plain-text, HTML & FormSubmit formatter
+    │   └── sendInquiry.ts      # Client submission helper (server API + FormSubmit/mailto fallback)
     ├── components/
     │   ├── Navbar.tsx          # Top utility bar and sticky navigation bar
     │   ├── Footer.tsx          # 4-column corporate footer
-    │   ├── InquiryForm.tsx     # Validated visa inquiry form with WhatsApp output
+    │   ├── InquiryForm.tsx     # Validated inquiry & checklist form with email + WhatsApp output
     │   ├── FloatingWhatsApp.tsx# Subtle fixed WhatsApp desk shortcut
     │   ├── SafeImage.tsx       # Image component with graceful fallback state
     │   └── ScrollToTop.tsx     # Automatic scroll reset on route navigation
@@ -93,20 +98,108 @@ The application will be available at `http://localhost:3000`.
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Starts the Vite development server on port `3000` |
+| `npm run dev` | Starts the Express + Vite server (`tsx server.ts`) on port `3000` |
 | `npm run build` | Builds the production bundle into `dist/` |
-| `npm run preview` | Previews the production build locally |
+| `npm start` | Runs the production server (`node server.ts`) serving `dist/` and `/api/inquiry` |
+| `npm run preview` | Previews the static production build locally |
 | `npm run lint` | Runs TypeScript type checking (`tsc --noEmit`) |
+
+---
+
+## Email Setup (Step-by-Step)
+
+Whenever a visitor submits any form on the website (**Home** inquiry form, **Contact** inquiry form, or the **Services** "Send Checklist via Email" form), the submission is formatted with a clear **Title (Subject)**, applicant details, **Description / Notes**, checklist status (when applicable), Dhaka timestamp, and quick Call/WhatsApp links, then sent to **`mdai05552@gmail.com`**.
+
+You can use **one** of the three delivery options below:
+
+### Option 1: Default Setup — FormSubmit (No API Key Required)
+
+Works out of the box on both full-stack servers and static hosting (Vercel / GitHub Pages).
+
+1. Start the website (or deploy it) and leave `RESEND_API_KEY`, `SMTP_USER`, and `SMTP_PASS` empty.
+2. Open the website and submit any form once with test details (e.g., from **Contact**).
+3. Open the inbox for **`mdai05552@gmail.com`** (check **Spam/Promotions** if you do not see it within 1 minute).
+4. Open the confirmation email from **FormSubmit** and click **Activate Form**.
+5. Done! All future form submissions will arrive automatically in `mdai05552@gmail.com` formatted as a structured table with Title and Description.
+
+### Option 2: Direct Email via Gmail / Custom SMTP (Branded HTML Email)
+
+Use this if you want emails sent directly from your own server with the navy-and-orange branded HTML template.
+
+1. If using Gmail, turn on **2-Step Verification** in your Google Account.
+2. Create an **App Password** under **Google Account → Security → App passwords** (16-character password).
+3. Copy `.env.example` to `.env` (or add these values in your hosting provider's **Environment Variables / Secrets** panel):
+   ```env
+   INQUIRY_RECIPIENT_EMAIL=mdai05552@gmail.com
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=your-sender-gmail@gmail.com
+   SMTP_PASS=your-16-char-app-password
+   SMTP_FROM="MDB Tours Website <your-sender-gmail@gmail.com>"
+   ```
+4. Restart the server (`npm run dev` or `npm start`). Submissions will now send directly via SMTP.
+
+> Note: Keep `SMTP_PASS` and all API keys only in server environment variables — never commit `.env` to GitHub.
+
+### Option 3: Direct Email via Resend API (Branded HTML Email)
+
+1. Create an account at [Resend](https://resend.com/) and generate an API key.
+2. Add these variables to `.env` (or your hosting provider's **Secrets / Environment Variables**):
+   ```env
+   INQUIRY_RECIPIENT_EMAIL=mdai05552@gmail.com
+   RESEND_API_KEY=re_xxxxxxxxx
+   RESEND_FROM=MDB Tours Website <onboarding@resend.dev>
+   ```
+3. *(Optional)* Verify your own domain in Resend and update `RESEND_FROM` to use it.
+4. Restart the server. Resend takes priority automatically when `RESEND_API_KEY` is set.
+
+---
+
+## How to Change the Recipient Email in the Future
+
+There are **two easy ways** to change where form submissions are sent:
+
+### Method A: Change via Environment Variable (Recommended — No Code Changes)
+
+1. Open your `.env` file (or your hosting platform's **Settings → Environment Variables / Secrets**).
+2. Update this line with the new email address:
+   ```env
+   INQUIRY_RECIPIENT_EMAIL=new-email@example.com
+   ```
+3. Restart or redeploy the app. The server immediately uses the new address (note: it overrides the default in code).
+4. If using **FormSubmit (Option 1)**, submit one test form and click the **Activate Form** link sent to the new email inbox.
+
+### Method B: Change the Default Directly in Code
+
+1. Open `src/data/business.ts`.
+2. Find `formRecipientEmail` (around line 33):
+   ```ts
+   formRecipientEmail: 'mdai05552@gmail.com',
+   ```
+3. Replace `'mdai05552@gmail.com'` with the new email address:
+   ```ts
+   formRecipientEmail: 'new-email@example.com',
+   ```
+4. Save the file, rebuild (`npm run build`), and redeploy.
+5. If using **FormSubmit (Option 1)**, submit one test form and click the **Activate Form** link sent to the new email inbox.
+
+> **Important distinction inside `src/data/business.ts`:**
+> - `formRecipientEmail` — controls where **all form submissions** are sent (hidden from visitors on the form).
+> - `email` — controls the **public contact email** displayed in the Footer and Contact page. Change this too only if you also want to update the displayed email address.
+
+### Customizing the Email Format (Optional)
+
+All email formatting (Title/Subject, Description, Plain Text, HTML template, and FormSubmit table fields) lives in a single file: **`src/lib/emailFormatter.ts`**.
 
 ---
 
 ## Deployment (Vercel)
 
-This project is ready for static deployment on Vercel:
+This project is ready for deployment on Vercel:
 
 1. Import the GitHub repository into Vercel with the **Vite** framework preset.
 2. Keep the default build command (`npm run build`) and output directory (`dist`).
-3. No environment variables are required.
+3. No environment variables are required for the default FormSubmit email relay (just activate the first email once). To override the recipient address or use SMTP/Resend, configure the variables from `.env.example`.
 4. `vercel.json` is included so client-side routes (`/services`, `/process`, `/about`, `/contact`) resolve cleanly on direct refresh.
 
 ---

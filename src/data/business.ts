@@ -8,6 +8,12 @@ export const BUSINESS_INFO = {
   proprietorBn: 'মোহাম্মদ জহুরুল ইসলাম চান',
   established: 1990,
   yearsActive: '35+',
+  partnerNameEn: 'Swajan Overseas',
+  partnerNameBn: 'স্বজন ওভারসিজ',
+  partnerLicenseEn: 'RL-1127',
+  partnerLicenseBn: 'আর এল - ১১২৭',
+  partnerCreditEn: 'In coordination with Swajan Overseas (RL-1127)',
+  partnerCreditBn: 'আর এল - ১১২৭, স্বজন ওভারসিজ-এর সমন্বয়ে',
   phones: [
     {
       display: '01300861791',
@@ -28,6 +34,9 @@ export const BUSINESS_INFO = {
   primaryPhoneDisplay: '01300861791',
   primaryPhoneHref: 'tel:+8801300861791',
   email: 'mdjahurulislamchand1971@gmail.com',
+  // Default destination email for all website inquiry and checklist forms.
+  // Change this here, or override it via the INQUIRY_RECIPIENT_EMAIL environment variable on the server.
+  formRecipientEmail: 'mdai05552@gmail.com',
   facebookUrl: 'https://www.facebook.com/profile.php?id=61592525713837',
   addressEn: 'Baparipara, Khilkhet, Dhaka-1229, Bangladesh',
   addressBn: 'বেপারীপাড়া, খিলক্ষেত, ঢাকা-১২২৯, বাংলাদেশ',
@@ -48,6 +57,10 @@ export const BUSINESS_INFO = {
 
 export function buildWhatsAppUrl(message: string, number: string = BUSINESS_INFO.primaryWhatsappNumber): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+export function buildMailtoUrl(to: string, subject: string, body: string): string {
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'] as const;

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FiMapPin, FiPhone, FiMail, FiClock } from 'react-icons/fi';
 import { FaFacebook } from 'react-icons/fa';
 import { BUSINESS_INFO, formatDigits } from '../data/business';
+import { WORK_COUNTRIES } from '../data/workCountries';
 import { useLanguage } from '../context/LanguageContext';
 import { SafeImage } from './SafeImage';
 
@@ -42,6 +43,9 @@ export function Footer() {
             <p className="text-xs text-slate-300/90 pt-1">
               {t.footer.establishedNote}
             </p>
+            <p className="text-xs font-semibold text-[#FDBA74]">
+              {language === 'en' ? BUSINESS_INFO.partnerCreditEn : BUSINESS_INFO.partnerCreditBn}
+            </p>
           </div>
 
           {/* Column 2: Quick Links */}
@@ -78,22 +82,30 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Core Services */}
+          {/* Column 3: Top Work Permit Destinations */}
           <div className="lg:col-span-3">
             <h3 className="text-sm font-semibold text-white mb-4">
               {t.footer.servicesTitle}
             </h3>
-            <ul className="space-y-2.5 text-sm">
-              {t.servicesPage.tabs.map((tab) => (
-                <li key={tab.id}>
+            <ul className="space-y-2 text-sm">
+              {WORK_COUNTRIES.slice(0, 5).map((country) => (
+                <li key={country.id}>
                   <Link
-                    to={`/services?tab=${tab.id}`}
+                    to={`/services?country=${country.id}`}
                     className="text-slate-300 hover:text-white transition-colors"
                   >
-                    {tab.title}
+                    {language === 'en' ? country.nameEn : country.nameBn}
                   </Link>
                 </li>
               ))}
+              <li className="pt-1">
+                <Link
+                  to="/services"
+                  className="text-[#FDBA74] hover:text-white font-semibold transition-colors"
+                >
+                  {language === 'en' ? 'View all 15 countries →' : 'সকল ১৫টি দেশ দেখুন →'}
+                </Link>
+              </li>
             </ul>
           </div>
 
